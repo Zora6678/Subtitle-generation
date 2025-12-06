@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片字幕生成器</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 28px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+        .container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .file-select {
+            margin-bottom: 25px;
+        }
+        .file-select label {
+            display: inline-block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #6e6e73;
+        }
+        .file-select input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .file-select input[type="file"]:hover {
+            border-color: #86868b;
+        }
+        .file-select input[type="file"]:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+        #filename {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 14px;
+            color: #6e6e73;
+            vertical-align: middle;
+        }
+        .settings {
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .setting-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #6e6e73;
+            font-size: 14px;
+        }
+        .settings input[type="number"] {
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: white;
+        }
+        .settings input[type="number"]:hover {
+            border-color: #86868b;
+        }
+        .settings input[type="number"]:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+        .settings input[type="color"] {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 2px;
+            background-color: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .settings input[type="color"]:hover {
+            border-color: #86868b;
+        }
+        .settings input[type="color"]:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+        .text-area {
+            margin-bottom: 25px;
+        }
+        .text-area label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #6e6e73;
+        }
+        .text-area textarea {
+            width: 100%;
+            height: 180px;
+            padding: 15px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            background-color: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            line-height: 1.6;
+        }
+        .text-area textarea:hover {
+            border-color: #86868b;
+        }
+        .text-area textarea:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+        }
+        .buttons {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .buttons button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: background-color 0.2s, opacity 0.2s;
+            min-width: 120px;
+        }
+        #generate {
+            background-color: #0071e3;
+            color: white;
+        }
+        #generate:hover {
+            background-color: #0077ed;
+        }
+        #generate:active {
+            opacity: 0.8;
+        }
+        #save {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            border: 1px solid #d2d2d7;
+        }
+        #save:hover {
+            background-color: #ececec;
+        }
+        #save:active {
+            opacity: 0.8;
+        }
+        .preview {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        #canvas {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>图片字幕生成器</h1>
+    
+    <div class="container">
+        <div class="file-select">
+            <label for="file">选择文件</label>
+            <input type="file" id="file" accept="image/*">
+            <span id="filename"></span>
+        </div>
+        
+        <div class="settings">
+            <div class="setting-group">
+                <label>字幕高度(px):</label>
+                <input type="number" id="subtitleHeight" value="40" min="10" max="200">
+            </div>
+            
+            <div class="setting-group">
+                <label>字体大小(px):</label>
+                <input type="number" id="fontSize" value="20" min="10" max="100">
+            </div>
+            
+            <div class="setting-group">
+                <label>字体颜色:</label>
+                <input type="color" id="fontColor" value="#ffffff">
+            </div>
+            
+            <div class="setting-group">
+                <label>轮廓颜色:</label>
+                <input type="color" id="outlineColor" value="#000000">
+            </div>
+        </div>
+        
+        <div class="text-area">
+            <label>字幕内容:</label>
+            <textarea id="subtitleText" placeholder="输入字幕内容，每行代表一行字幕">别吵
+我在给自己写钓鱼网站呢
+对，这年头
+咱们猫咪都能自己写代码了</textarea>
+        </div>
+        
+        <div class="buttons">
+            <button id="generate">生成字幕图片</button>
+            <button id="save">保存图片</button>
+        </div>
+    </div>
+    
+    <div class="preview">
+        <canvas id="canvas"></canvas>
+    </div>
+    
+    <script>
+        let originalImage = null;
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 文件选择事件
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('filename').textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    originalImage = new Image();
+                    originalImage.onload = function() {
+                        canvas.width = originalImage.width;
+                        canvas.height = originalImage.height;
+                        ctx.drawImage(originalImage, 0, 0);
+                    };
+                    originalImage.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 生成字幕图片
+        document.getElementById('generate').addEventListener('click', function() {
+            if (!originalImage) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            // 获取设置参数
+            const subtitleHeight = parseInt(document.getElementById('subtitleHeight').value);
+            const fontSize = parseInt(document.getElementById('fontSize').value);
+            const fontColor = document.getElementById('fontColor').value;
+            const outlineColor = document.getElementById('outlineColor').value;
+            const subtitleText = document.getElementById('subtitleText').value;
+            const lines = subtitleText.split('\n').filter(line => line.trim() !== '');
+            
+            if (lines.length === 0) {
+                alert('请输入字幕内容');
+                return;
+            }
+            
+            // 计算新画布高度
+            const totalHeight = originalImage.height + (lines.length * subtitleHeight);
+            canvas.width = originalImage.width;
+            canvas.height = totalHeight;
+            
+            // 绘制原始图片
+            ctx.drawImage(originalImage, 0, 0);
+            
+            // 绘制字幕
+            const backgroundHeight = subtitleHeight;
+            ctx.font = `${fontSize}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            lines.forEach((line, index) => {
+                const yPosition = originalImage.height + (index * backgroundHeight) + (backgroundHeight / 2);
+                
+                // 绘制背景
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, originalImage.height + (index * backgroundHeight), canvas.width, backgroundHeight);
+                
+                // 绘制文字轮廓
+                ctx.strokeStyle = outlineColor;
+                ctx.lineWidth = 3;
+                ctx.strokeText(line, canvas.width / 2, yPosition);
+                
+                // 绘制文字
+                ctx.fillStyle = fontColor;
+                ctx.fillText(line, canvas.width / 2, yPosition);
+            });
+        });
+        
+        // 保存图片
+        document.getElementById('save').addEventListener('click', function() {
+            if (canvas.width === 0 || canvas.height === 0) {
+                alert('请先生成字幕图片');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'subtitle_image.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+        
+        // 初始化：加载默认图片（如果有）
+        window.onload = function() {
+            // 可以在这里添加默认图片加载逻辑
+        };
+    </script>
+</body>
+</html>
